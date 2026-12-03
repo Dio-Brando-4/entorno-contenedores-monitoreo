@@ -244,25 +244,31 @@ curl "http://localhost:8080/api/metrics?limit=5"
 
 ## Capturas de pantalla
 
-Guarda las evidencias en `docs/capturas/` con estos nombres sugeridos:
+Las evidencias del despliegue están en `docs/capturas/`:
 
-| Archivo | Contenido |
-|---|---|
-| `01-dashboard.png` | Dashboard con las métricas en tiempo real |
-| `02-docker-ps.png` | Salida de `docker compose ps` con los 5 servicios |
-| `03-pgadmin.png` | pgAdmin conectado a PostgreSQL |
-| `04-jupyter.png` | Notebook ejecutado con las gráficas |
-| `05-postgres.png` | Tabla `metricas` consultada en pgAdmin |
-| `06-verificacion.png` | Salida de `./scripts/verificar.sh` |
+### Dashboard
 
-Luego reemplaza esta tabla por las imágenes:
+![Dashboard con métricas en tiempo real](docs/capturas/01-dashboard.png)
 
-```markdown
-![Dashboard](docs/capturas/01-dashboard.png)
-![Contenedores](docs/capturas/02-docker-ps.png)
-![pgAdmin](docs/capturas/03-pgadmin.png)
-![Jupyter](docs/capturas/04-jupyter.png)
-```
+### Contenedores
+
+![Salida de docker compose ps](docs/capturas/02-docker-ps.png)
+
+### pgAdmin
+
+![pgAdmin conectado a PostgreSQL](docs/capturas/03-pgadmin.png)
+
+### Jupyter
+
+![Notebook ejecutado con la gráfica](docs/capturas/04-jupyter.png)
+
+### PostgreSQL
+
+![Consulta a la tabla metricas](docs/capturas/05-postgres.png)
+
+### Verificación
+
+![Salida de verificar.sh](docs/capturas/06-verificacion.png)
 
 ## Solución de problemas
 
