@@ -77,6 +77,7 @@ entorno-contenedores/
 └── docs/
     ├── CONCEPTOS.md
     ├── GUIA.md
+    ├── GUIA.pdf
     └── capturas/
 ```
 
@@ -242,6 +243,8 @@ docker compose up -d
 curl "http://localhost:8080/api/metrics?limit=5"
 ```
 
+Prueba realizada en este proyecto: antes y después de `docker compose down` + `docker compose up -d` se conservaron las **13 muestras** (IDs 1 a 13) de la tabla `metricas`.
+
 ## Capturas de pantalla
 
 Evidencias del entorno en ejecución, guardadas en `docs/capturas/`:
@@ -308,7 +311,7 @@ Antes de publicar, verifica que `.env` **no** aparezca en `git status`.
 
 ## Documentación adicional
 
-La guía técnica paso a paso, con explicaciones y salidas esperadas, está en [`docs/GUIA.md`](docs/GUIA.md).
+La guía técnica paso a paso, con explicaciones y salidas esperadas, está en [`docs/GUIA.md`](docs/GUIA.md). También está disponible en PDF para entregar: [`docs/GUIA.pdf`](docs/GUIA.pdf).
 
 Si vienes de procesos e hilos en Linux y Docker es nuevo para ti, empieza por [`docs/CONCEPTOS.md`](docs/CONCEPTOS.md): explica contenedores desde namespaces, cgroups, imágenes y volúmenes, e incluye un guion para presentar el proyecto.
 
