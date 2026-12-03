@@ -157,6 +157,7 @@ entorno-contenedores/
 │   ├── Dockerfile
 │   └── notebooks/monitoreo.ipynb
 ├── scripts/
+│   ├── levantar.sh
 │   └── verificar.sh
 └── docs/
     ├── GUIA.md
@@ -169,38 +170,19 @@ Cada carpeta corresponde a un servicio o a un recurso compartido. Separar los ar
 
 ## 5. Configuración inicial
 
-### 5.1 Crear el archivo `.env`
+### 5.1 El archivo `.env` (opcional)
+
+Si usas el script `./scripts/levantar.sh`, el archivo se crea automáticamente. Si haces el paso manual:
 
 ```bash
 cp .env.example .env
-nano .env
 ```
 
-Contenido de referencia:
+**¿Qué es?** Un archivo de texto con los puertos y las contraseñas de ejemplo. Docker Compose lo lee para configurar los servicios.
 
-```env
-WEB_PORT=8080
-POSTGRES_USER=monitor
-POSTGRES_PASSWORD=CambiaEstaClave_2026
-POSTGRES_DB=monitoreo
-PGADMIN_EMAIL=admin@entorno.local
-PGADMIN_PASSWORD=CambiaEstaClave_2026
-PGADMIN_PORT=5050
-JUPYTER_TOKEN=CambiaEsteToken_2026
-JUPYTER_PORT=8888
-```
+**No necesitas editarlo para probar el proyecto.** Si quieres cambiar puertos o contraseñas, puedes abrirlo con `nano .env`; si no, déjalo tal cual.
 
-**Qué hace:** centraliza las credenciales y los puertos. Docker Compose sustituye estas variables en `docker-compose.yml`.
-
-**Por qué:** evita escribir secretos dentro del repositorio y permite cambiar puertos sin editar el YAML.
-
-**Verificación:**
-
-```bash
-grep -v '^#' .env | grep .
-```
-
-> **Importante:** `.env` está en `.gitignore`. Nunca lo subas a GitHub. Solo se publica `.env.example`.
+**Importante:** `.env` está en `.gitignore`. Nunca se sube a GitHub; solo se publica `.env.example`.
 
 ### 5.2 Coincidencia con pgAdmin
 

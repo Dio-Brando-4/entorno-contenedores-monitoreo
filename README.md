@@ -7,13 +7,10 @@ Se despliega un entorno completo con Docker Compose que incluye servidor web, AP
 
 ## Integrantes
 
-| Integrante | Código | Rol |
-|---|---|---|
-| Integrante 1 | — | Infraestructura / Docker |
-| Integrante 2 | — | Backend / Base de datos |
-| Integrante 3 | — | Frontend / Documentación |
-
-> Reemplaza esta tabla y la sección de integrantes de `nginx/html/index.html` con los datos reales del grupo.
+| Integrante | Código |
+|---|---|
+| Johan Benitez Quiñonez | 202569163 |
+| Diego Garzón Marín | 202569159 |
 
 ## Descripción
 
@@ -75,8 +72,10 @@ entorno-contenedores/
 │   ├── Dockerfile
 │   └── notebooks/monitoreo.ipynb
 ├── scripts/
+│   ├── levantar.sh
 │   └── verificar.sh
 └── docs/
+    ├── CONCEPTOS.md
     ├── GUIA.md
     └── capturas/
 ```
@@ -137,24 +136,35 @@ git --version
 
 ## Instalación y ejecución
 
+### Opción rápida (recomendada)
+
+```bash
+git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
+cd entorno-contenedores
+./scripts/levantar.sh
+```
+
+El script crea el archivo `.env` automáticamente si no existe y levanta todos los servicios. **No necesitas editar nada para probar el proyecto.**
+
+### Paso a paso manual
+
 ```bash
 # 1. Clonar el repositorio
 git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
 cd entorno-contenedores
 
-# 2. Crear el archivo de variables de entorno
+# 2. Crear el archivo de configuración (solo si no existe)
 cp .env.example .env
 
-# 3. Editar credenciales (usa contraseñas propias)
-nano .env
-
-# 4. Construir y levantar los servicios
+# 3. Construir y levantar los servicios
 docker compose up -d --build
 
-# 5. Verificar el estado
+# 4. Verificar el estado
 docker compose ps
 ./scripts/verificar.sh
 ```
+
+**¿Qué es `.env`?** Es solo un archivo de texto con los puertos y las contraseñas de ejemplo. El proyecto funciona sin cambiarlo. Si quieres personalizarlo, ábrelo con `nano .env`; si no, déjalo tal cual.
 
 ### Direcciones de acceso
 
