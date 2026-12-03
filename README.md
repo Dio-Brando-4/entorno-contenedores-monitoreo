@@ -305,6 +305,8 @@ La guía técnica paso a paso, con explicaciones y salidas esperadas, está en [
 
 Si vienes de procesos e hilos en Linux y Docker es nuevo para ti, empieza por [`docs/CONCEPTOS.md`](docs/CONCEPTOS.md): explica contenedores desde namespaces, cgroups, imágenes y volúmenes, e incluye un guion para presentar el proyecto.
 
+El despliegue verificado en Ubuntu 22.04/24.04, las credenciales por defecto y la lista de capturas de evidencia están en [`docs/DESPLIEGUE-UBUNTU.md`](docs/DESPLIEGUE-UBUNTU.md).
+
 ## Checklist de entrega
 
 - [ ] Repositorio público en GitHub.
