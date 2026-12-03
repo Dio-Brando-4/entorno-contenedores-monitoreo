@@ -67,7 +67,7 @@ También se puede usar el script de arranque:
 
 Con el `.env.example` por defecto:
 
-- pgAdmin: `admin@entorno.local` / `CambiaEstaClave_2026`
+- pgAdmin: `admin@entorno-monitoreo.com` / `CambiaEstaClave_2026`
 - Jupyter: `http://localhost:8888/lab?token=CambiaEsteToken_2026`
 - PostgreSQL: usuario `monitor`, base `monitoreo`
 
