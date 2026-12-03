@@ -580,7 +580,7 @@ git add .
 git status          # confirmar que .env NO aparece
 git commit -m "Entorno de contenedores con dashboard de monitoreo"
 git branch -M main
-git remote add origin https://github.com/USUARIO/entorno-contenedores.git
+git remote add origin https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
 git push -u origin main
 ```
 

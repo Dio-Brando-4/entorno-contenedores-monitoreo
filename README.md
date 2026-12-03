@@ -137,7 +137,7 @@ git --version
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/USUARIO/entorno-contenedores.git
+git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
 cd entorno-contenedores
 
 # 2. Crear el archivo de variables de entorno
@@ -281,7 +281,7 @@ git init
 git add .
 git commit -m "Entorno de contenedores con dashboard de monitoreo"
 git branch -M main
-git remote add origin https://github.com/USUARIO/entorno-contenedores.git
+git remote add origin https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
 git push -u origin main
 ```
 
