@@ -504,6 +504,11 @@ docker compose logs -f db
 docker compose exec app sh
 docker compose exec db sh
 
+# Equivalentes con Docker "puro" usando el nombre del contenedor
+docker logs -f entorno_app
+docker exec -it entorno_app sh
+docker exec -it entorno_db psql -U monitor -d monitoreo
+
 # Redes y volúmenes
 docker network ls
 docker volume ls
