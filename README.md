@@ -244,31 +244,61 @@ curl "http://localhost:8080/api/metrics?limit=5"
 
 ## Capturas de pantalla
 
-Las evidencias del despliegue están en `docs/capturas/`:
+Evidencias del entorno en ejecución. Las capturas principales están en `docs/capturas/` y las del despliegue en Ubuntu en `docs/capturas/ubuntu/`.
 
-### Dashboard
+### Evidencias del despliegue principal
 
-![Dashboard con métricas en tiempo real](docs/capturas/01-dashboard.png)
+#### Dashboard de monitoreo
 
-### Contenedores
+![Dashboard con métricas de CPU, memoria y disco](docs/capturas/01-dashboard.png)
 
-![Salida de docker compose ps](docs/capturas/02-docker-ps.png)
+#### Contenedores en ejecución
 
-### pgAdmin
+![Salida de docker compose ps con los cinco servicios](docs/capturas/02-docker-ps.png)
 
-![pgAdmin conectado a PostgreSQL](docs/capturas/03-pgadmin.png)
+#### pgAdmin conectado a PostgreSQL
 
-### Jupyter
+![pgAdmin con el servidor y la tabla metricas](docs/capturas/03-pgadmin.png)
 
-![Notebook ejecutado con la gráfica](docs/capturas/04-jupyter.png)
+#### Notebook de análisis ejecutado
 
-### PostgreSQL
+![Notebook de Jupyter con la gráfica de métricas](docs/capturas/04-jupyter.png)
 
-![Consulta a la tabla metricas](docs/capturas/05-postgres.png)
+#### Tabla `metricas` en PostgreSQL
 
-### Verificación
+![Consulta SQL sobre la tabla metricas](docs/capturas/05-postgres.png)
 
-![Salida de verificar.sh](docs/capturas/06-verificacion.png)
+#### Verificación del entorno
+
+![Salida del script verificar.sh](docs/capturas/06-verificacion.png)
+
+### Evidencias del despliegue en Ubuntu
+
+#### Dashboard
+
+![Dashboard en Ubuntu con métricas en tiempo real](docs/capturas/ubuntu/01-dashboard.png)
+
+#### Contenedores
+
+![Salida de docker compose ps en Ubuntu](docs/capturas/ubuntu/02-docker-ps.png)
+
+#### pgAdmin
+
+![pgAdmin conectado a PostgreSQL en Ubuntu](docs/capturas/ubuntu/03-pgadmin.png)
+
+#### Jupyter
+
+![Notebook ejecutado en Ubuntu con la gráfica](docs/capturas/ubuntu/04-jupyter.png)
+
+#### PostgreSQL
+
+![Consulta a la tabla metricas en Ubuntu](docs/capturas/ubuntu/05-postgres.png)
+
+#### Verificación
+
+![Salida de verificar.sh en Ubuntu](docs/capturas/ubuntu/06-verificacion.png)
+
+Notebook ejecutado en Ubuntu: [`jupyter/notebooks/monitoreo-ubuntu.ipynb`](jupyter/notebooks/monitoreo-ubuntu.ipynb)
 
 ## Solución de problemas
 
@@ -277,6 +307,7 @@ Las evidencias del despliegue están en `docs/capturas/`:
 | `permission denied` al usar Docker | Usuario sin grupo `docker` | `sudo usermod -aG docker $USER` y volver a iniciar sesión |
 | `port is already allocated` | Puerto ocupado | Cambia `WEB_PORT`, `PGADMIN_PORT` o `JUPYTER_PORT` en `.env` |
 | pgAdmin no conecta a `db` | Credenciales distintas a `servers.json` | Ajusta usuario/BD en `.env` y en `pgadmin/servers.json` |
+| pgAdmin reinicia y dice `does not appear to be a valid email address` | El correo usa un dominio reservado como `.local` | Usa un correo como `admin@entorno-monitoreo.com` en `.env` y recrea pgAdmin |
 | La API responde 503 en `/api/db/status` | PostgreSQL aún arrancando | Espera unos segundos y revisa `docker compose logs db` |
 | Jupyter pide token y no lo acepta | Token con caracteres especiales | Usa un token alfanumérico simple en `.env` |
 | Los cambios del frontend no se ven | Imagen antigua en caché | `docker compose up -d --build web` |

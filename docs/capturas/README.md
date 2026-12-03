@@ -12,3 +12,5 @@ Guarda aquí las evidencias del proyecto con estos nombres:
 | `06-verificacion.png` | Salida de `./scripts/verificar.sh` |
 
 Después de agregarlas, actualiza la sección **Capturas de pantalla** del `README.md` principal.
+
+Las capturas del despliegue en Ubuntu se guardan en `ubuntu/` con los mismos nombres, para no sobrescribir las evidencias del despliegue principal.
