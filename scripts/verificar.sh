@@ -4,7 +4,17 @@
 
 set -uo pipefail
 
+# Cargar puertos desde .env si existe (sin abortar si no está)
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+
 WEB_PORT="${WEB_PORT:-8080}"
+PGADMIN_PORT="${PGADMIN_PORT:-5050}"
+JUPYTER_PORT="${JUPYTER_PORT:-8888}"
 
 echo "== Versiones instaladas =="
 docker --version || true
@@ -36,7 +46,7 @@ curl -fsS "http://localhost:${WEB_PORT}/api/system" || echo "  [ERROR] No se pud
 echo
 echo
 echo "== Códigos HTTP de los servicios web =="
-for item in "Web:${WEB_PORT}/" "pgAdmin:5050/" "Jupyter:8888/"; do
+for item in "Web:${WEB_PORT}/" "pgAdmin:${PGADMIN_PORT}/" "Jupyter:${JUPYTER_PORT}/"; do
   name="${item%%:*}"
   url="http://localhost:${item#*:}"
   code="$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)"
