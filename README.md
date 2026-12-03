@@ -3,6 +3,8 @@
 Proyecto académico de **Sistemas Operativos** — Universidad del Valle, Sede Tuluá.
 Se despliega un entorno completo con Docker Compose que incluye servidor web, API Node.js, PostgreSQL, pgAdmin 4 y Jupyter Lab, además de un **dashboard web para monitorear recursos del sistema operativo**.
 
+**Repositorio:** <https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo>
+
 ## Integrantes
 
 | Integrante | Código | Rol |
