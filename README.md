@@ -244,25 +244,31 @@ curl "http://localhost:8080/api/metrics?limit=5"
 
 ## Capturas de pantalla
 
-Guarda las evidencias en `docs/capturas/` con estos nombres sugeridos:
+Evidencias del entorno en ejecución, guardadas en `docs/capturas/`:
 
-| Archivo | Contenido |
-|---|---|
-| `01-dashboard.png` | Dashboard con las métricas en tiempo real |
-| `02-docker-ps.png` | Salida de `docker compose ps` con los 5 servicios |
-| `03-pgadmin.png` | pgAdmin conectado a PostgreSQL |
-| `04-jupyter.png` | Notebook ejecutado con las gráficas |
-| `05-postgres.png` | Tabla `metricas` consultada en pgAdmin |
-| `06-verificacion.png` | Salida de `./scripts/verificar.sh` |
+### Dashboard de monitoreo
 
-Luego reemplaza esta tabla por las imágenes:
+![Dashboard con métricas de CPU, memoria y disco](docs/capturas/01-dashboard.png)
 
-```markdown
-![Dashboard](docs/capturas/01-dashboard.png)
-![Contenedores](docs/capturas/02-docker-ps.png)
-![pgAdmin](docs/capturas/03-pgadmin.png)
-![Jupyter](docs/capturas/04-jupyter.png)
-```
+### Contenedores en ejecución
+
+![Salida de docker compose ps con los cinco servicios](docs/capturas/02-docker-ps.png)
+
+### pgAdmin conectado a PostgreSQL
+
+![pgAdmin con el servidor y la tabla metricas](docs/capturas/03-pgadmin.png)
+
+### Notebook de análisis ejecutado
+
+![Notebook de Jupyter con la gráfica de métricas](docs/capturas/04-jupyter.png)
+
+### Tabla `metricas` en PostgreSQL
+
+![Consulta SQL sobre la tabla metricas](docs/capturas/05-postgres.png)
+
+### Verificación del entorno
+
+![Salida del script verificar.sh](docs/capturas/06-verificacion.png)
 
 ## Solución de problemas
 
@@ -271,6 +277,7 @@ Luego reemplaza esta tabla por las imágenes:
 | `permission denied` al usar Docker | Usuario sin grupo `docker` | `sudo usermod -aG docker $USER` y volver a iniciar sesión |
 | `port is already allocated` | Puerto ocupado | Cambia `WEB_PORT`, `PGADMIN_PORT` o `JUPYTER_PORT` en `.env` |
 | pgAdmin no conecta a `db` | Credenciales distintas a `servers.json` | Ajusta usuario/BD en `.env` y en `pgadmin/servers.json` |
+| pgAdmin reinicia y dice `does not appear to be a valid email address` | El correo usa un dominio reservado como `.local` | Usa un correo como `admin@entorno-monitoreo.com` en `.env` y recrea pgAdmin |
 | La API responde 503 en `/api/db/status` | PostgreSQL aún arrancando | Espera unos segundos y revisa `docker compose logs db` |
 | Jupyter pide token y no lo acepta | Token con caracteres especiales | Usa un token alfanumérico simple en `.env` |
 | Los cambios del frontend no se ven | Imagen antigua en caché | `docker compose up -d --build web` |
