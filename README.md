@@ -99,7 +99,7 @@ docker compose version
 git --version
 ```
 
-### Ubuntu 22.04 / 24.04 (equipo del compañero)
+### Ubuntu 22.04 / 24.04 (segundo entorno del equipo)
 
 Opción rápida con el script oficial de Docker:
 
@@ -247,9 +247,9 @@ Prueba realizada en este proyecto: antes y después de `docker compose down` + `
 
 ## Capturas de pantalla
 
-Evidencias del entorno en ejecución. Las capturas principales están en `docs/capturas/` y las del despliegue en Ubuntu en `docs/capturas/ubuntu/`.
+Evidencias del entorno en ejecución. Las capturas del despliegue en Arch Linux están en `docs/capturas/` y las del despliegue en Ubuntu en `docs/capturas/ubuntu/`.
 
-### Evidencias del despliegue principal
+### Evidencias del despliegue en Arch Linux
 
 #### Dashboard de monitoreo
 

@@ -171,21 +171,21 @@ Puedes usar este guion:
 ## 12. Ruta de aprendizaje en 90 minutos
 
 1. **15 min:** leer esta guía y quedarse con la frase “contenedor = proceso aislado”.
-2. **30 min:** levantar el proyecto con tu compañero en Ubuntu y abrir el dashboard.
+2. **30 min:** levantar el proyecto en el entorno Ubuntu del equipo y abrir el dashboard.
 3. **20 min:** ejecutar `docker compose ps`, `docker logs app`, `docker exec -it entorno_db psql -U monitor -d monitoreo`.
 4. **15 min:** guardar muestras, abrir pgAdmin y ejecutar el notebook.
 5. **10 min:** repasar el guion de 5 minutos y dividir quién presenta qué.
 
 ---
 
-## 13. Reparto sugerido con tu compañero de Ubuntu
+## 13. Reparto sugerido para el despliegue en Ubuntu
 
-| Responsabilidad | Quién |
+| Responsabilidad | Responsable sugerido |
 |---|---|
-| Instalar Docker, levantar el stack y resolver errores del entorno | Compañero con Ubuntu |
-| Capturas de pantalla y pruebas de pgAdmin/Jupyter | Compañero con Ubuntu |
-| README, guía técnica y organización del repositorio | Tú |
-| Entender y explicar la app de monitoreo y la API | Tú |
+| Instalar Docker, levantar el stack y resolver errores del entorno | Integrante del equipo con Ubuntu |
+| Capturas de pantalla y pruebas de pgAdmin/Jupyter | Integrante del equipo con Ubuntu |
+| README, guía técnica y organización del repositorio | Integrante del equipo con Arch Linux |
+| Entender y explicar la app de monitoreo y la API | Integrante del equipo con Arch Linux |
 | Revisar que ambos sepan defender el proyecto | Ambos |
 
 No se trata de que uno haga todo: se trata de que cada uno domine una parte y pueda explicarla.
