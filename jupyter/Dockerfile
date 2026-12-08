@@ -1,4 +1,4 @@
-FROM quay.io/jupyter/scipy-notebook:latest
+FROM quay.io/jupyter/scipy-notebook:2026-11-30
 
 # psycopg2 permite consultar PostgreSQL desde los notebooks
 USER root
