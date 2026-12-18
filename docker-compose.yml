@@ -47,6 +47,39 @@ services:
       retries: 5
       start_period: 10s
 
+  stress:
+    build:
+      context: ./stress
+      dockerfile: Dockerfile
+    container_name: entorno_stress
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: 3001
+      PG_HOST: db
+      PG_PORT: 5432
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      PG_DATABASE: ${POSTGRES_DB}
+      # Opcional: por defecto el HTTP flood golpea el endpoint local /api/stress/target
+      # STRESS_TARGET_URL: http://127.0.0.1:3001/api/stress/target
+    ports:
+      - "${STRESS_PORT:-3001}:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_started
+    networks:
+      - entorno_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
   web:
     build:
       context: ./nginx
@@ -68,7 +101,7 @@ services:
       start_period: 5s
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:9.19.0
     container_name: entorno_pgadmin
     restart: unless-stopped
     environment:
