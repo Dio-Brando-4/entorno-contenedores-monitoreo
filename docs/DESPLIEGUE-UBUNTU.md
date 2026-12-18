@@ -76,9 +76,9 @@ También se puede usar el script de arranque:
 
 Con el `.env.example` por defecto:
 
-- pgAdmin: `admin@entorno-monitoreo.com` / `CambiaEstaClave_2026`
-- Jupyter: `http://localhost:8888/lab?token=CambiaEsteToken_2026`
-- PostgreSQL: usuario `monitor`, base `monitoreo`
+- pgAdmin: `diego.garzon@correounivalle.edu.co` / `so-lab-2026`
+- Jupyter: `http://localhost:8888/lab?token=so-lab-jupyter-2026`
+- PostgreSQL: usuario `monitor_so`, base `monitoreo_so`
 
 ---
 
@@ -137,7 +137,7 @@ LIMIT 10;
 O desde la terminal:
 
 ```bash
-docker compose exec db psql -U monitor -d monitoreo -c \
+docker compose exec db psql -U monitor_so -d monitoreo_so -c \
   "SELECT id, creado_en, cpu_pct, memoria_pct, disco_pct, carga_1m FROM metricas ORDER BY id DESC LIMIT 10;"
 ```
 
@@ -157,10 +157,10 @@ y códigos HTTP de los servicios web.
 ## 5. Persistencia (evidencia opcional)
 
 ```bash
-docker compose exec db psql -U monitor -d monitoreo -c "SELECT COUNT(*) FROM metricas;"
+docker compose exec db psql -U monitor_so -d monitoreo_so -c "SELECT COUNT(*) FROM metricas;"
 docker compose down
 docker compose up -d
-docker compose exec db psql -U monitor -d monitoreo -c "SELECT COUNT(*) FROM metricas;"
+docker compose exec db psql -U monitor_so -d monitoreo_so -c "SELECT COUNT(*) FROM metricas;"
 ```
 
 El conteo debe mantenerse: el volumen `entorno_postgres_data` conserva los datos.
