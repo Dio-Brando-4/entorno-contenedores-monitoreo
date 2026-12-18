@@ -141,6 +141,8 @@ entorno-contenedores/
 ├── nginx/
 │   ├── Dockerfile
 │   ├── default.conf
+│   ├── templates/
+│   │   └── config.js.template
 │   └── html/
 │       ├── index.html
 │       ├── styles.css
@@ -148,6 +150,7 @@ entorno-contenedores/
 ├── node/
 │   ├── Dockerfile
 │   ├── package.json
+│   ├── package-lock.json
 │   └── src/server.js
 ├── postgres/
 │   └── init.sql
@@ -155,12 +158,17 @@ entorno-contenedores/
 │   └── servers.json
 ├── jupyter/
 │   ├── Dockerfile
-│   └── notebooks/monitoreo.ipynb
+│   └── notebooks/
+│       ├── monitoreo.ipynb
+│       └── monitoreo-ubuntu.ipynb
 ├── scripts/
 │   ├── levantar.sh
 │   └── verificar.sh
 └── docs/
+    ├── CONCEPTOS.md
+    ├── DESPLIEGUE-UBUNTU.md
     ├── GUIA.md
+    ├── GUIA.pdf
     └── capturas/
 ```
 
@@ -221,8 +229,8 @@ EXPOSE 80
 ```dockerfile
 FROM node:20-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install --omit=dev --no-audit --no-fund
+COPY package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 COPY src ./src
 RUN addgroup -S app && adduser -S app -G app && chown -R app:app /app
 USER app
@@ -232,7 +240,7 @@ CMD ["node", "src/server.js"]
 
 **Qué hace:** instala dependencias, copia el código y ejecuta el proceso con un usuario sin privilegios.
 
-**Por qué:** separar `COPY package.json` permite reutilizar la capa de dependencias; no ejecutar como `root` reduce el impacto de una vulnerabilidad.
+**Por qué:** `COPY package*.json` incluye también `package-lock.json`, lo que permite reutilizar la capa de dependencias y usar `npm ci` para instalar exactamente las versiones probadas. No ejecutar como `root` reduce el impacto de una vulnerabilidad.
 
 **Verificación:** al arrancar, `docker compose logs app` debe mostrar:
 
@@ -258,13 +266,13 @@ docker compose exec db psql -U monitor -d monitoreo -c "\d metricas"
 
 ### 6.4 pgAdmin 4
 
-Se usa la imagen oficial `dpage/pgadmin4`. El archivo `servers.json` se monta en `/pgadmin4/servers.json` para registrar el servidor automáticamente.
+Se usa la imagen oficial `dpage/pgadmin4:9.19.0`. El archivo `servers.json` se monta en `/pgadmin4/servers.json` para registrar el servidor automáticamente.
 
 **Por qué:** evita configurar la conexión manualmente cada vez que se recrea el contenedor.
 
 ### 6.5 Jupyter Lab
 
-El `Dockerfile` parte de `quay.io/jupyter/scipy-notebook` e instala `psycopg2-binary` para consultar PostgreSQL desde los notebooks.
+El `Dockerfile` parte de `quay.io/jupyter/scipy-notebook:2026-11-30` e instala `psycopg2-binary` para consultar PostgreSQL desde los notebooks. Se usa una etiqueta con fecha en lugar de `latest` para que la imagen base sea reproducible.
 
 **Por qué:** scipy-notebook ya incluye pandas y matplotlib, necesarios para el análisis.
 
@@ -340,6 +348,19 @@ ports:
 ```
 
 Formato `host:contenedor`. Solo se publican Nginx, pgAdmin y Jupyter. PostgreSQL y la API quedan internos.
+
+### 7.6 Enlaces del dashboard
+
+El servicio `web` recibe `PGADMIN_PORT` y `JUPYTER_PORT` como variables de entorno. Al arrancar, Nginx genera `/usr/share/nginx/html/config.js` a partir de `nginx/templates/config.js.template` usando `envsubst`. El frontend lee ese archivo y construye los botones con los puertos configurados:
+
+```yaml
+environment:
+  PGADMIN_PORT: ${PGADMIN_PORT:-5050}
+  JUPYTER_PORT: ${JUPYTER_PORT:-8888}
+  NGINX_ENVSUBST_OUTPUT_DIR: /usr/share/nginx/html
+```
+
+Así, si cambias los puertos en `.env`, los enlaces del dashboard siguen apuntando a los valores correctos.
 
 ---
 
@@ -493,7 +514,13 @@ El frontend (`nginx/html/app.js`) consulta `/api/system` cada 3 segundos, actual
 ## 11. Administración del entorno
 
 ```bash
-# Estado
+# Iniciar el servicio de Docker si no está corriendo
+sudo systemctl start docker
+
+# Ver todos los contenedores del host
+docker ps
+
+# Estado de este proyecto
 docker compose ps
 
 # Logs en vivo
@@ -561,15 +588,36 @@ docker compose exec db psql -U monitor -d monitoreo -c "SELECT COUNT(*) FROM met
 
 ## 13. Publicación en GitHub
 
-```bash
-git init
-git add .
-git status          # confirmar que .env NO aparece
-git commit -m "Entorno de contenedores con dashboard de monitoreo"
-git branch -M main
-git remote add origin https://github.com/Dio-Brando-4/Proyecto-SO.git
-git push -u origin main
-```
+1. Crear en GitHub un repositorio **vacío** (público, sin README ni `.gitignore`) y copiar su URL.
+2. Inicializar el repositorio local:
+
+   ```bash
+   git init
+   git add .
+   git status          # confirmar que .env NO aparece
+   git commit -m "Entorno de contenedores con dashboard de monitoreo"
+   git branch -M main
+   ```
+
+3. Conectar el remoto por HTTPS o por SSH:
+
+   ```bash
+   # HTTPS
+   git remote add origin https://github.com/Dio-Brando-4/Proyecto-SO.git
+
+   # SSH (alternativa)
+   git remote add origin git@github.com:Dio-Brando-4/Proyecto-SO.git
+   ssh -T git@github.com
+   git remote -v
+   ```
+
+4. Subir la rama principal:
+
+   ```bash
+   git push -u origin main
+   ```
+
+Con HTTPS, GitHub no acepta la contraseña de la cuenta: se usa un **token de acceso personal** como contraseña. Con SSH se requiere una llave registrada en GitHub.
 
 Buenas prácticas:
 
@@ -646,6 +694,16 @@ docker compose restart pgadmin
 docker compose up -d --force-recreate jupyter
 ```
 
+### Jupyter no puede guardar el notebook
+
+**Causa:** el contenedor ejecuta los cuadernos como UID 1000 y los archivos de `jupyter/notebooks` pertenecen a otro UID.
+**Solución:** dar permisos de escritura al directorio compartido y reiniciar el servicio:
+
+```bash
+chmod -R a+rwX jupyter/notebooks
+docker compose restart jupyter
+```
+
 ### Los cambios en el frontend no aparecen
 
 **Causa:** Nginx sirve una imagen construida previamente.
@@ -671,15 +729,15 @@ docker compose up -d --build web
 
 ## 16. Checklist final
 
-- [ ] Docker y Docker Compose funcionan sin `sudo`.
-- [ ] `.env` creado a partir de `.env.example`.
-- [ ] `docker compose up -d --build` termina sin errores.
-- [ ] `docker compose ps` muestra los cinco servicios.
-- [ ] `http://localhost:8080` muestra el dashboard.
-- [ ] `http://localhost:5050` permite conectarse a PostgreSQL.
-- [ ] `http://localhost:8888` permite ejecutar el notebook.
-- [ ] La tabla `metricas` recibe registros.
-- [ ] La persistencia se comprobó con `down` y `up`.
-- [ ] Las capturas están en `docs/capturas/`.
-- [ ] El repositorio está publicado en GitHub.
-- [ ] El README y esta guía están incluidos.
+- [x] Docker y Docker Compose funcionan sin `sudo`.
+- [x] `.env` creado a partir de `.env.example`.
+- [x] `docker compose up -d --build` termina sin errores.
+- [x] `docker compose ps` muestra los cinco servicios.
+- [x] `http://localhost:8080` muestra el dashboard.
+- [x] `http://localhost:5050` permite conectarse a PostgreSQL.
+- [x] `http://localhost:8888` permite ejecutar el notebook.
+- [x] La tabla `metricas` recibe registros.
+- [x] La persistencia se comprobó con `down` y `up`.
+- [x] Las capturas están en `docs/capturas/`.
+- [x] El repositorio está publicado en GitHub.
+- [x] El README y esta guía están incluidos.

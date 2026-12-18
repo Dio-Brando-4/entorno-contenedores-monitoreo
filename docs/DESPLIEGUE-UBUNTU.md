@@ -29,10 +29,19 @@ Cierra sesión y vuelve a entrar para que el cambio quede en todo el sistema.
 ## 2. Puesta en marcha
 
 ```bash
+git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git entorno-contenedores
 cd entorno-contenedores
 cp .env.example .env      # si aún no existe
 docker compose up -d --build
 docker compose ps
+```
+
+Si Jupyter Lab no permite guardar cambios en el notebook, ajusta los permisos del directorio
+compartido (el contenedor ejecuta los cuadernos como UID 1000) y reinicia el servicio:
+
+```bash
+chmod -R a+rwX jupyter/notebooks
+docker compose restart jupyter
 ```
 
 El primer arranque tarda varios minutos porque descarga las imágenes de PostgreSQL,
@@ -188,6 +197,7 @@ prompt y las rutas, y guardar en PNG para que el texto se lea nítido.
 | `Cannot connect to the Docker daemon` | `sudo systemctl start docker` |
 | `/api/db/status` responde 503 | PostgreSQL aún arranca: `docker compose logs db` |
 | pgAdmin no conecta | Alinear usuario/BD de `.env` con `pgadmin/servers.json` |
+| Jupyter no puede guardar el notebook | `chmod -R a+rwX jupyter/notebooks` y `docker compose restart jupyter` |
 | `init.sql` no se ejecutó | El volumen ya existía: `docker compose down -v` y levantar de nuevo |
 
 ---

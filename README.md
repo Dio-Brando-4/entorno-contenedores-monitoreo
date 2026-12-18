@@ -43,7 +43,7 @@ flowchart LR
 | `web` | `nginx/Dockerfile` | `8080` | Sirve el dashboard y hace proxy inverso hacia la API |
 | `app` | `node/Dockerfile` | interno `3000` | API REST y muestreo de recursos |
 | `db` | `postgres:16-alpine` | interno `5432` | Base de datos y persistencia |
-| `pgadmin` | `dpage/pgadmin4` | `5050` | Administración gráfica de PostgreSQL |
+| `pgadmin` | `dpage/pgadmin4:9.19.0` | `5050` | Administración gráfica de PostgreSQL |
 | `jupyter` | `jupyter/Dockerfile` | `8888` | Notebooks de análisis |
 
 ## Estructura del proyecto
@@ -56,6 +56,8 @@ entorno-contenedores/
 ├── nginx/
 │   ├── Dockerfile
 │   ├── default.conf
+│   ├── templates/
+│   │   └── config.js.template
 │   └── html/
 │       ├── index.html
 │       ├── styles.css
@@ -63,6 +65,7 @@ entorno-contenedores/
 ├── node/
 │   ├── Dockerfile
 │   ├── package.json
+│   ├── package-lock.json
 │   └── src/server.js
 ├── postgres/
 │   └── init.sql
@@ -70,7 +73,9 @@ entorno-contenedores/
 │   └── servers.json
 ├── jupyter/
 │   ├── Dockerfile
-│   └── notebooks/monitoreo.ipynb
+│   └── notebooks/
+│       ├── monitoreo.ipynb
+│       └── monitoreo-ubuntu.ipynb
 ├── scripts/
 │   ├── levantar.sh
 │   └── verificar.sh
@@ -78,7 +83,11 @@ entorno-contenedores/
     ├── CONCEPTOS.md
     ├── GUIA.md
     ├── GUIA.pdf
+    ├── DESPLIEGUE-UBUNTU.md
     └── capturas/
+        ├── 01-dashboard.png … 06-verificacion.png
+        └── ubuntu/
+            └── 01-dashboard.png … 06-verificacion.png
 ```
 
 ## Requisitos previos
@@ -140,18 +149,20 @@ git --version
 ### Opción rápida (recomendada)
 
 ```bash
-git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
+git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git entorno-contenedores
 cd entorno-contenedores
 ./scripts/levantar.sh
 ```
+
+El segundo argumento de `git clone` le da a la carpeta el nombre `entorno-contenedores`, que es el que usan todos los comandos siguientes. Si omites ese argumento, Git crea la carpeta `entorno-contenedores-monitoreo` y debes entrar a ella con ese nombre.
 
 El script crea el archivo `.env` automáticamente si no existe y levanta todos los servicios. **No necesitas editar nada para probar el proyecto.**
 
 ### Paso a paso manual
 
 ```bash
-# 1. Clonar el repositorio
-git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
+# 1. Clonar el repositorio en una carpeta llamada entorno-contenedores
+git clone https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git entorno-contenedores
 cd entorno-contenedores
 
 # 2. Crear el archivo de configuración (solo si no existe)
@@ -200,7 +211,13 @@ curl -X POST http://localhost:8080/api/metrics
 ## Administración del entorno
 
 ```bash
-# Ver contenedores en ejecución
+# Iniciar el servicio de Docker si no está corriendo
+sudo systemctl start docker
+
+# Ver todos los contenedores del host (nombre, imagen, estado y puertos)
+docker ps
+
+# Ver solo los contenedores de este proyecto
 docker compose ps
 
 # Ver logs de un servicio
@@ -243,7 +260,7 @@ docker compose up -d
 curl "http://localhost:8080/api/metrics?limit=5"
 ```
 
-Prueba realizada en este proyecto: antes y después de `docker compose down` + `docker compose up -d` se conservaron las **13 muestras** (IDs 1 a 13) de la tabla `metricas`.
+Prueba realizada en este proyecto: antes y después de `docker compose down` + `docker compose up -d` se conservó el mismo conteo de muestras de la tabla `metricas` (13 en la prueba realizada, IDs 1 a 13). El número exacto depende de cuántas muestras se hayan generado.
 
 ## Capturas de pantalla
 
@@ -313,6 +330,7 @@ Notebook ejecutado en Ubuntu: [`jupyter/notebooks/monitoreo-ubuntu.ipynb`](jupyt
 | pgAdmin reinicia y dice `does not appear to be a valid email address` | El correo usa un dominio reservado como `.local` | Usa un correo como `admin@entorno-monitoreo.com` en `.env` y recrea pgAdmin |
 | La API responde 503 en `/api/db/status` | PostgreSQL aún arrancando | Espera unos segundos y revisa `docker compose logs db` |
 | Jupyter pide token y no lo acepta | Token con caracteres especiales | Usa un token alfanumérico simple en `.env` |
+| Jupyter no puede guardar el notebook (`Permission denied`) | Los archivos pertenecen a otro UID y el contenedor corre como UID 1000 | `chmod -R a+rwX jupyter/notebooks` y reinicia `jupyter` |
 | Los cambios del frontend no se ven | Imagen antigua en caché | `docker compose up -d --build web` |
 | `init.sql` no se ejecutó | El volumen ya existía | `docker compose down -v` y volver a levantar (borra datos) |
 
@@ -324,18 +342,42 @@ Notebook ejecutado en Ubuntu: [`jupyter/notebooks/monitoreo-ubuntu.ipynb`](jupyt
 - `depends_on` con `condition: service_healthy` para respetar el orden de arranque.
 - Red bridge propia y puertos internos no expuestos innecesariamente.
 - Volúmenes nombrados para persistencia.
-- Versiones de imágenes fijadas en lo posible (`postgres:16-alpine`, `nginx:1.27-alpine`, `node:20-alpine`).
+- Versiones de imágenes fijadas (`postgres:16-alpine`, `nginx:1.27-alpine`, `node:20-alpine`, `dpage/pgadmin4:9.19.0` y `quay.io/jupyter/scipy-notebook:2026-11-30`).
 
 ## Publicación en GitHub
 
-```bash
-git init
-git add .
-git commit -m "Entorno de contenedores con dashboard de monitoreo"
-git branch -M main
-git remote add origin https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
-git push -u origin main
-```
+1. Crear un repositorio **vacío** en GitHub, sin README ni `.gitignore`, y copiar su URL.
+2. Inicializar el repositorio local y hacer el primer commit:
+
+   ```bash
+   git init
+   git add .
+   git status          # confirmar que .env NO aparece
+   git commit -m "Entorno de contenedores con dashboard de monitoreo"
+   git branch -M main
+   ```
+
+3. Conectar el remoto. Con HTTPS:
+
+   ```bash
+   git remote add origin https://github.com/Dio-Brando-4/entorno-contenedores-monitoreo.git
+   git remote -v       # verificar que origin apunta al repositorio correcto
+   ```
+
+   Con SSH (recomendado si ya tienes una llave configurada):
+
+   ```bash
+   git remote add origin git@github.com:Dio-Brando-4/entorno-contenedores-monitoreo.git
+   ssh -T git@github.com   # debe responder "successfully authenticated"
+   ```
+
+4. Subir la rama principal:
+
+   ```bash
+   git push -u origin main
+   ```
+
+Si usas HTTPS, GitHub no acepta la contraseña de la cuenta: pide un **token de acceso personal** (Settings → Developer settings → Personal access tokens) y se usa como contraseña. También puedes configurar el credential helper con `git config --global credential.helper store`.
 
 Antes de publicar, verifica que `.env` **no** aparezca en `git status`.
 
@@ -349,13 +391,13 @@ El despliegue verificado en Ubuntu 22.04/24.04, las credenciales por defecto y l
 
 ## Checklist de entrega
 
-- [ ] Repositorio público en GitHub.
-- [ ] `.env.example` incluido y `.env` ignorado.
-- [ ] Los 5 servicios levantan con `docker compose up -d --build`.
-- [ ] Dashboard accesible en `http://localhost:8080`.
-- [ ] pgAdmin accesible y conectado a PostgreSQL.
-- [ ] Jupyter Lab accesible y notebook ejecutado.
-- [ ] Persistencia comprobada con `docker compose down` y `up`.
-- [ ] Capturas agregadas en `docs/capturas/`.
-- [ ] README con descripción, arquitectura, requisitos, instalación y comandos.
-- [ ] Guía técnica incluida.
+- [x] Repositorio público en GitHub.
+- [x] `.env.example` incluido y `.env` ignorado.
+- [x] Los 5 servicios levantan con `docker compose up -d --build`.
+- [x] Dashboard accesible en `http://localhost:8080`.
+- [x] pgAdmin accesible y conectado a PostgreSQL.
+- [x] Jupyter Lab accesible y notebook ejecutado.
+- [x] Persistencia comprobada con `docker compose down` y `up`.
+- [x] Capturas agregadas en `docs/capturas/`.
+- [x] README con descripción, arquitectura, requisitos, instalación y comandos.
+- [x] Guía técnica incluida.

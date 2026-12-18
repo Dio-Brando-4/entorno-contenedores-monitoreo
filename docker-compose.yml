@@ -86,6 +86,10 @@ services:
       dockerfile: Dockerfile
     container_name: entorno_web
     restart: unless-stopped
+    environment:
+      PGADMIN_PORT: ${PGADMIN_PORT:-5050}
+      JUPYTER_PORT: ${JUPYTER_PORT:-8888}
+      NGINX_ENVSUBST_OUTPUT_DIR: /usr/share/nginx/html
     ports:
       - "${WEB_PORT:-8080}:80"
     depends_on:
